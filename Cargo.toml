@@ -1,0 +1,24 @@
+[package]
+name = "agent2api-wasm-leo"
+version = "0.2.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "小猿口算 / Leo AI 提供商插件（密码 / 短信验证码 / Cookie 三种登录，内置系统提示词）"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# 宿主 WASM SDK。正式开发时把 path 改成你的本地 SDK 路径，
+# 或者用 git 依赖指向 ProvidersPlugin/Agent2Providers 的 wasm/sdk。
+agent2api-wasm-sdk = { path = "../Agent2Providers/wasm/sdk" }
+serde_json = "1"
+base64 = "0.22"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

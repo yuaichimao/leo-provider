@@ -24,7 +24,8 @@
   "origins": [
     "https://xyks.yuanfudao.com",
     "https://leo.fbcontent.cn",
-    "https://api.yuanfudao.com"
+    "https://api.yuanfudao.com",
+    "https://ape-api.yuanfudao.com"
   ],
   "memory_mib": 128,
   "concurrency": 8

@@ -1,8 +1,10 @@
-# 小猿口算 Leo AI · Agent2API 提供商插件
+# 小猿口算 Leo AI · Agent2API 提供商插件（v0.2.0 修复版）
 
 把 leo-ai-proxy 里那套小猿口算 `leo-ai-chat` 反向代理逻辑，做成 Agent2API 的原生 WASM 插件。
 
 支持三种登录方式（账号密码 / 短信验证码 / Cookie 粘贴），内置三档系统提示词，按 Agent2API 的提供商插件规范实现。
+
+> v0.2.0 修复：登录改走 ape-api 通道（RSA 加密 + 设备链补齐）；对话改走网页版 `ai-companion/chat` 端点（绕开 Android 端点签名校验）；补齐宿主协议字段（identity/identifier、错误分类枚举、cookie 回落等）。
 
 > **安装说明**：这是 WASM 提供商插件，请用「插件 → 更多操作 → 从文件安装」，
 > 不要用「从 GitHub 仓库安装」（那条通道是给 script 插件的，会报
@@ -29,18 +31,22 @@
 ### 方式 1：账号密码（`methodIndex: 0`）
 
 ```
-phone + password → POST /leo-auth/android/login/password
+phone + password → POST https://ape-api.yuanfudao.com/accounts/android/safe/login
+                   phone 明文 + password RSA 密文（PKCS#1 v1.5）
 ```
 
-上游若返回 `captchaId`，会提示「需要图形验证码」。插件不自动解题、不接第三方打码 —— 这是绕过行为且不稳定。遇到验证码请改用 Cookie 登录。
+登录成功后自动补齐内置设备链（`ks_persistent / ks_deviceid / ks_sess`），并把会话 cookie 归一化保存。
 
 ### 方式 2：短信验证码（`methodIndex: 1`）
 
 ```
-phone → POST /leo-auth/android/login/sms/send → 用户填 code → POST /leo-auth/android/login/sms
+phone → POST https://ape-api.yuanfudao.com/verifier/android/sms（phone RSA 密文）
+      → 用户填 code → POST https://ape-api.yuanfudao.com/accounts/android/safe/login
+                      （phone、verification 均为 RSA 密文，autoRegister=true）
 ```
 
 完整走 Agent2API 的 `login.sms.v1` 协议，宿主会自动渲染「发验证码 / 填验证码」两段式表单。
+`403 + {"message":"已发送短信验证码"}` 视为冷却中，按「已发送」处理。
 
 ### 方式 3：Cookie 粘贴（`methodIndex: 2`）
 
@@ -134,7 +140,7 @@ ls target/wasm32-unknown-unknown/release/agent2api_wasm_leo.wasm
 `Cargo.toml` 里的 SDK 路径按实际位置改：
 
 ```toml
-agent2api-wasm-sdk = { path = "../../Agent2Providers/wasm/sdk" }
+agent2api-wasm-sdk = { path = "../Agent2Providers/wasm/sdk" }
 ```
 
 ### 本地验证
@@ -152,7 +158,7 @@ cargo check --lib         # 类型检查
 ./scripts/pack.sh
 ```
 
-产物：`leo-provider-0.1.0-wasm32-unknown-unknown.zip`，含 `pack.json` / `wasm.json` / `*.wasm`。
+产物：`leo-provider-0.2.0-wasm32-unknown-unknown.zip`，含 `pack.json` / `wasm.json` / `*.wasm`。
 
 ---
 
@@ -185,8 +191,12 @@ src/
 ├── payload.rs    OpenAI messages → userInput 展平
 ├── sse.rs        上游 SSE → OpenAI 流式协议
 ├── chat.rs       对话转发主流程 + 错误分类
-├── login.rs      三种登录方式 + 验证码
-├── account.rs    secret 归一化 + 身份提取
+├── login.rs      三种登录方式 + 验证码（ape-api 通道）
+├── ytk.rs        ape-api 发码/登录 + RSA 表单 + 设备链补齐
+├── rsa.rs        RSA PKCS#1 v1.5 加密（纯 Rust 大数模幂）
+├── rsa_key.rs    RSA 公钥模数
+├── builtin_chains.rs / builtin_chains.json   内置设备链池
+├── account.rs    secret 归一化 + 身份提取 + cookie 回落
 ├── models.rs     模型目录（固定表）
 └── util.rs       取值、清洗、cookie 解析
 ```
