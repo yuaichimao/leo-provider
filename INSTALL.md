@@ -48,7 +48,7 @@ desktop-tauri/src-tauri/server/src/server/core/plugin_host/script/source.rs:39
 1. 下载 Release 的 zip：
 
    ```
-   https://github.com/yuaichimao/leo-provider/releases/download/v0.2.0/leo-provider-0.2.0-wasm32-unknown-unknown.zip
+   https://github.com/yuaichimao/leo-provider/releases/download/v0.2.1/leo-provider-0.2.1-wasm32-unknown-unknown.zip
    ```
 
 2. Agent2API → **插件** → **更多操作** → **从文件安装**

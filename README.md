@@ -1,10 +1,10 @@
-# 小猿口算 Leo AI · Agent2API 提供商插件（v0.2.0 修复版）
+# 小猿口算 Leo AI · Agent2API 提供商插件（v0.2.1 修复版）
 
 把 leo-ai-proxy 里那套小猿口算 `leo-ai-chat` 反向代理逻辑，做成 Agent2API 的原生 WASM 插件。
 
 支持三种登录方式（账号密码 / 短信验证码 / Cookie 粘贴），内置三档系统提示词，按 Agent2API 的提供商插件规范实现。
 
-> v0.2.0 修复：登录改走 ape-api 通道（RSA 加密 + 设备链补齐）；对话改走网页版 `ai-companion/chat` 端点（绕开 Android 端点签名校验）；补齐宿主协议字段（identity/identifier、错误分类枚举、cookie 回落等）。
+> v0.2.1 修复：登录改走 ape-api 通道（RSA 加密 + 设备链补齐）；对话改走网页版 `ai-companion/chat` 端点（绕开 Android 端点签名校验）；补齐宿主协议字段（identity/identifier、错误分类枚举、cookie 回落等）。
 
 > **安装说明**：这是 WASM 提供商插件，请用「插件 → 更多操作 → 从文件安装」，
 > 不要用「从 GitHub 仓库安装」（那条通道是给 script 插件的，会报
@@ -158,7 +158,7 @@ cargo check --lib         # 类型检查
 ./scripts/pack.sh
 ```
 
-产物：`leo-provider-0.2.0-wasm32-unknown-unknown.zip`，含 `pack.json` / `wasm.json` / `*.wasm`。
+产物：`leo-provider-0.2.1-wasm32-unknown-unknown.zip`，含 `pack.json` / `wasm.json` / `*.wasm`。
 
 ---
 

@@ -1,9 +1,10 @@
 {
   "id": "leo-provider",
   "name": "小猿口算 Leo AI",
-  "description": "把 leo-ai-proxy 反向代理的小猿口算 leo-ai-chat 接口接入 Agent2API，支持账号密码、短信验证码、Cookie 粘贴三种登录，内置可开关的系统提示词。",
+  "description": "小猿口算 Leo AI 提供商插件（Agent2API WASM）：支持 ape-api 短信验证码 / 密码 / Cookie 三种登录，对话走网页版 ai-companion 端点。",
+  "homepage": "https://github.com/yuaichimao/leo-provider",
   "license": "AGPL-3.0",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "protocol": 1,
   "entry": {
     "wasm32-unknown-unknown": "leo.wasm"
