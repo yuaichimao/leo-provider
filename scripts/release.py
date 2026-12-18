@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import urllib.request
+import zipfile
 
 TOK = os.environ.get("GH_TOK", "")
 repo = "yuaichimao/leo-provider"
@@ -25,7 +26,16 @@ if not os.path.exists(zip_path):
 sha = open(sha_path).read().strip()
 size = os.path.getsize(zip_path)
 
-body = f"""## 小猿口算 Leo AI 提供商插件 v0.2.0
+# 版本号从 tag 派生，wasm 大小从 zip 内实际文件读取，避免文案与产物脱节
+version = tag.lstrip("v")
+with zipfile.ZipFile(zip_path) as _z:
+    _wasm = next((i for i in _z.infolist() if i.filename.endswith(".wasm")), None)
+if _wasm is None:
+    sys.exit(f"{zip_path} 内找不到 .wasm 文件")
+wasm_size = _wasm.file_size
+wasm_kb = round(wasm_size / 1024)
+
+body = f"""## 小猿口算 Leo AI 提供商插件 v{version}
 
 把 leo-ai-proxy 的小猿口算 `leo-ai-chat` 反代逻辑做成 Agent2API 原生 WASM 插件。
 
@@ -67,7 +77,7 @@ body = f"""## 小猿口算 Leo AI 提供商插件 v0.2.0
 ### 校验
 
 - 30 个单元测试全部通过
-- wasm 292 KB，导出 `a2a_abi_version` / `a2a_alloc` / `a2a_call`
+- wasm {wasm_kb} KB（{wasm_size} 字节），导出 `a2a_abi_version` / `a2a_alloc` / `a2a_call`
 
 ```
 sha256: {sha}
