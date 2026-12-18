@@ -11,7 +11,7 @@ import urllib.request
 
 TOK = os.environ.get("GH_TOK", "")
 REPO = "yuaichimao/leo-provider"
-TAG = "v0.2.0"
+TAG = "v0.2.2"
 
 
 def api(path):

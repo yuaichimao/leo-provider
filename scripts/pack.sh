@@ -59,9 +59,20 @@ m = re.search(r'^name\s*=\s*\"([^\"]+)\"', name, re.M)
 print(m.group(1).replace('-', '_'))
 ")
 
-BUILT="target/${TARGET}/release/${CRATE}.wasm"
+BUILT="${CARGO_TARGET_DIR:-target}/${TARGET}/release/${CRATE}.wasm"
 OUT_NAME="${ID}-${VERSION}-${TARGET}"
 STAGE="dist/_stage"
+
+# zip 命令探测：优先原生 zip，没有则回退到 Windows 自带 bsdtar（tar.exe -a -c -f）
+if command -v zip >/dev/null 2>&1; then
+  ZIP_BIN="zip"
+elif [ -x "/c/Windows/System32/tar.exe" ]; then
+  ZIP_BIN="/c/Windows/System32/tar.exe"
+else
+  echo "找不到 zip 或 Windows tar.exe" >&2
+  exit 1
+fi
+echo "zip 工具: $ZIP_BIN"
 
 echo "=== 编译 ==="
 cargo build --release --target "$TARGET"
@@ -149,15 +160,24 @@ fi
 
 # ── 逐个加入包根文件 ──
 # 不用通配符：LICENSE 没有扩展名，*.md 匹配不到它，会导致漏包。
-for f in pack.json wasm.json "$ENTRY" README.md LICENSE; do
-  if [ -f "$STAGE/$f" ]; then
-    ( cd "$STAGE" && zip -q -j "../${OUT_NAME}.zip" "$f" )
+if [ "$ZIP_BIN" = "zip" ]; then
+  for f in pack.json wasm.json "$ENTRY" README.md LICENSE; do
+    if [ -f "$STAGE/$f" ]; then
+      ( cd "$STAGE" && "$ZIP_BIN" -q -j "../${OUT_NAME}.zip" "$f" )
+    fi
+  done
+  # 图标目录：保留 icons/ 前缀（pack.json 的 icons 指向它）
+  if [ -n "$ICONS" ] && [ -d "$STAGE/$ICONS" ]; then
+    ( cd "$STAGE" && "$ZIP_BIN" -q -r "../${OUT_NAME}.zip" "$ICONS" )
   fi
-done
-
-# 图标目录：保留 icons/ 前缀（pack.json 的 icons 指向它）
-if [ -n "$ICONS" ] && [ -d "$STAGE/$ICONS" ]; then
-  ( cd "$STAGE" && zip -q -r "../${OUT_NAME}.zip" "$ICONS" )
+else
+  # bsdtar：一次性打包全部条目（追加模式不支持 zip，必须单次 -c）
+  FILES=()
+  for f in pack.json wasm.json "$ENTRY" README.md LICENSE; do
+    [ -f "$STAGE/$f" ] && FILES+=("$f")
+  done
+  [ -n "$ICONS" ] && [ -d "$STAGE/$ICONS" ] && FILES+=("$ICONS")
+  ( cd "$STAGE" && "$ZIP_BIN" -a -c -f "../${OUT_NAME}.zip" "${FILES[@]}" )
 fi
 rm -rf "$STAGE"
 

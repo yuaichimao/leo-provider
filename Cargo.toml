@@ -1,6 +1,6 @@
 [package]
 name = "agent2api-wasm-leo"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 license = "AGPL-3.0-only"
 description = "小猿口算 / Leo AI 提供商插件（密码 / 短信验证码 / Cookie 三种登录，内置系统提示词）"

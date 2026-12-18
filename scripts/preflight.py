@@ -22,7 +22,7 @@ import json
 import sys
 import zipfile
 
-ZIP = sys.argv[1] if len(sys.argv) > 1 else "dist/leo-provider-0.2.0-wasm32-unknown-unknown.zip"
+ZIP = sys.argv[1] if len(sys.argv) > 1 else "dist/leo-ai-provider-0.2.2-wasm32-unknown-unknown.zip"
 TARGET = "wasm32-unknown-unknown"
 HOST_PROTOCOL = 1
 RESERVED = {

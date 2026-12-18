@@ -13,8 +13,8 @@ import urllib.request
 
 TOK = os.environ.get("GH_TOK", "")
 repo = "yuaichimao/leo-provider"
-tag = "v0.2.0"
-zip_path = "dist/leo-provider-0.2.0-wasm32-unknown-unknown.zip"
+tag = "v0.2.2"
+zip_path = "dist/leo-ai-provider-0.2.2-wasm32-unknown-unknown.zip"
 sha_path = zip_path + ".sha256"
 
 if not TOK:
